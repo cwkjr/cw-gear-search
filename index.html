@@ -58,9 +58,9 @@ body {
 .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
 h1 { margin: 0; font-size: 17px; font-weight: 900; letter-spacing: .02em; }
 
-.seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; background: var(--chip); border-radius: 10px; }
+.seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; background: var(--chip); border-radius: 10px; }
 .seg button {
-  font: inherit; font-weight: 700; font-size: 13px; padding: 8px 2px; white-space: nowrap; border: 0; border-radius: 8px;
+  font: inherit; font-weight: 700; font-size: 14px; padding: 8px 2px; white-space: nowrap; border: 0; border-radius: 8px;
   background: transparent; color: var(--muted); cursor: pointer; min-height: 40px;
 }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
@@ -118,6 +118,18 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
 .tag.none { background: transparent; color: var(--muted); border: 1px dashed var(--line); justify-content: center; }
 .head .tag { display: inline-flex; padding: 2px 8px; font-size: 12px; }
 .count { margin: 0; font-size: 12px; color: var(--muted); }
+
+.calc { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.calc .range { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.calc .total { margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.calc .total .num { font-size: 34px; line-height: 1.1; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.calc .total .unit { font-size: 14px; font-weight: 700; color: var(--muted); }
+.calc .stone { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--hit); color: var(--hit-fg); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.calc .warn { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--chip); font-size: 13px; line-height: 1.5; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; }
+.steps li { display: flex; justify-content: space-between; gap: 4px; padding: 4px 7px; border-radius: 6px; background: var(--tag1); color: var(--tag1-fg); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 0; }
+.steps li.st { background: var(--hit); color: var(--hit-fg); }
+.steps li b { font-weight: 500; }
 @media (prefers-reduced-motion: no-preference) { .chip, .seg button { transition: background .12s, color .12s; } }
 </style>
 
@@ -132,6 +144,7 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
     <button type="button" id="mode-attr" aria-pressed="true">属性で絞る</button>
     <button type="button" id="mode-trait" aria-pressed="false">特性で絞る</button>
     <button type="button" id="mode-weapon" aria-pressed="false">武器属性で絞る</button>
+    <button type="button" id="mode-calc" aria-pressed="false">ダクエリ計算</button>
   </div>
 
   <section class="panel" id="panel" aria-live="polite"></section>
@@ -143,6 +156,17 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
 (function () {
   var DATA = window.GEAR_DATA || [];
   var WEAPONS = window.WEAPON_DATA || [];
+  var ELX = window.ELIXIR_DATA || null;
+  var calc = { rar: 'legend', cur: 1, tgt: 10 };
+  function fmt(n) { return n.toLocaleString('ja-JP'); }
+  function calcRar() { return ELX.rarities.filter(function (r) { return r.id === calc.rar; })[0] || ELX.rarities[0]; }
+  function clampCalc() {
+    var max = calcRar().costs.length + 1;
+    if (calc.cur > max - 1) calc.cur = max - 1;
+    if (calc.cur < 1) calc.cur = 1;
+    if (calc.tgt > max) calc.tgt = max;
+    if (calc.tgt <= calc.cur) calc.tgt = calc.cur + 1;
+  }
   var RANK = { 2: '◎', 1: '◯' };
   var ORDER = ['剣','双剣','大剣','刀','槍','盾槍','盾剣','斧','槌','弓','大砲','双砲','爆弾','爪','腕甲','攻撃魔法','回復','塩パン','チケ','お金'];
   var GROUPS = [
@@ -196,6 +220,30 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
 
   function renderPanel() {
     panel.textContent = '';
+    if (state.mode === 'calc') {
+      if (!ELX) return;
+      clampCalc();
+      var r = calcRar(), max = r.costs.length + 1;
+      var b1 = el('div'); b1.appendChild(el('h3', 'group-title', 'レア度'));
+      var c1 = el('div', 'chips');
+      ELX.rarities.forEach(function (x) {
+        c1.appendChild(chip(x.name, null, calc.rar === x.id, function () { calc.rar = x.id; render(); }));
+      });
+      b1.appendChild(c1); panel.appendChild(b1);
+      var b2 = el('div'); b2.appendChild(el('h3', 'group-title', '今のレベル'));
+      var c2 = el('div', 'chips');
+      for (var a = 1; a <= max - 1; a++) (function (n) {
+        c2.appendChild(chip('Lv' + n, null, calc.cur === n, function () { calc.cur = n; render(); }));
+      })(a);
+      b2.appendChild(c2); panel.appendChild(b2);
+      var b3 = el('div'); b3.appendChild(el('h3', 'group-title', '目標のレベル'));
+      var c3 = el('div', 'chips');
+      for (var t = calc.cur + 1; t <= max; t++) (function (n) {
+        c3.appendChild(chip('Lv' + n, null, calc.tgt === n, function () { calc.tgt = n; render(); }));
+      })(t);
+      b3.appendChild(c3); panel.appendChild(b3);
+      return;
+    }
     if (state.mode === 'weapon') {
       var wc = el('div', 'chips');
       WEAPONS.forEach(function (e) {
@@ -277,6 +325,41 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
 
   function renderResult() {
     result.textContent = '';
+    if (state.mode === 'calc') {
+      if (!ELX) { result.appendChild(el('p', 'note', '計算のデータが読み込めませんでした。data.js を確認してください。')); return; }
+      clampCalc();
+      var r = calcRar();
+      var total = 0, stones = 0, steps = [];
+      for (var lv = calc.cur; lv < calc.tgt; lv++) {
+        var cost = r.costs[lv - 1];
+        var needStone = !!r.stone && lv >= ELX.stoneFromLevel;
+        total += cost;
+        if (needStone) stones++;
+        steps.push({ lv: lv, cost: cost, stone: needStone });
+      }
+      var box = el('div', 'calc');
+      box.appendChild(el('p', 'range', r.name + '  Lv' + calc.cur + ' → Lv' + calc.tgt));
+      var tp = el('p', 'total');
+      tp.appendChild(el('span', 'num', fmt(total)));
+      tp.appendChild(el('span', 'unit', 'ダクエリ'));
+      box.appendChild(tp);
+      var ul = el('ul', 'steps');
+      steps.forEach(function (st) {
+        var li = el('li', st.stone ? 'st' : '');
+        li.appendChild(el('b', null, st.lv + '→' + (st.lv + 1)));
+        li.appendChild(el('span', null, fmt(st.cost)));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      if (stones > 0) {
+        box.appendChild(el('p', 'stone', '限界突破石 ' + stones + '個(作成に別途 ' + fmt(stones * ELX.stoneCost) + ')'));
+        box.appendChild(el('p', 'warn', '限界突破するには同じ物が必要です。アクセの錬金費用も忘れずに'));
+      } else {
+        box.appendChild(el('p', 'warn', 'アクセの錬金費用も忘れずに'));
+      }
+      result.appendChild(box);
+      return;
+    }
     if (state.mode === 'weapon') {
       var w = WEAPONS.filter(function (e) { return e.id === state.el; })[0];
       if (!w) return;
@@ -362,6 +445,7 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
     $('mode-attr').setAttribute('aria-pressed', state.mode === 'attr');
     $('mode-trait').setAttribute('aria-pressed', state.mode === 'trait');
     $('mode-weapon').setAttribute('aria-pressed', state.mode === 'weapon');
+    $('mode-calc').setAttribute('aria-pressed', state.mode === 'calc');
     renderPanel();
     renderResult();
   }
@@ -369,6 +453,7 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
   $('mode-attr').addEventListener('click', function () { state.mode = 'attr'; state.traits = []; render(); });
   $('mode-trait').addEventListener('click', function () { state.mode = 'trait'; state.attr = 'all'; state.open = true; render(); });
   $('mode-weapon').addEventListener('click', function () { state.mode = 'weapon'; state.traits = []; render(); });
+  $('mode-calc').addEventListener('click', function () { state.mode = 'calc'; state.traits = []; render(); });
   render();
 })();
 </script>

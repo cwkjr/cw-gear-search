@@ -934,3 +934,15 @@ window.WEAPON_DATA = [
   ]
  }
 ];
+
+// ダクエリ(ダークエリクサー)の強化費用。costs の並びは Lv1→2、Lv2→3、… の順です。
+// stone が true のレア度は、stoneFromLevel 以上のレベルから上げるたびに、限界突破石が1個必要です。
+// stoneCost は、限界突破石1個を作るのにかかる量です。
+window.ELIXIR_DATA = {
+ "stoneCost": 10000,
+ "stoneFromLevel": 5,
+ "rarities": [
+  { "id": "ur", "name": "UR", "stone": false, "costs": [5000, 10000, 15000, 20000] },
+  { "id": "legend", "name": "レジェンド", "stone": true, "costs": [10000, 20000, 30000, 40000, 25000, 30000, 35000, 40000, 45000] }
+ ]
+};
