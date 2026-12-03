@@ -353,9 +353,9 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
       box.appendChild(ul);
       if (stones > 0) {
         box.appendChild(el('p', 'stone', '限界突破石 ' + stones + '個(作成に別途 ' + fmt(stones * ELX.stoneCost) + ')'));
+      }
+      if (r.stone) {
         box.appendChild(el('p', 'warn', '限界突破するには同じ物が必要です。アクセの錬金費用も忘れずに'));
-      } else {
-        box.appendChild(el('p', 'warn', 'アクセの錬金費用も忘れずに'));
       }
       result.appendChild(box);
       return;
