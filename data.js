@@ -362,6 +362,15 @@ window.GEAR_DATA = [
       2
      ]
     ]
+   },
+   {
+    "img": "img/chars/knight6.png",
+    "traits": [
+     [
+      "魔属性",
+      2
+     ]
+    ]
    }
   ]
  },
@@ -475,6 +484,15 @@ window.GEAR_DATA = [
      ],
      [
       "腕甲",
+      2
+     ]
+    ]
+   },
+   {
+    "img": "img/chars/spartan2.png",
+    "traits": [
+     [
+      "魔属性",
       2
      ]
     ]
@@ -761,6 +779,15 @@ window.GEAR_DATA = [
       2
      ]
     ]
+   },
+   {
+    "img": "img/chars/mage6.png",
+    "traits": [
+     [
+      "魔属性",
+      2
+     ]
+    ]
    }
   ]
  }
@@ -898,8 +925,15 @@ window.WEAPON_DATA = [
    },
    {
     "img": "img/weapons/dark5.png"
+   },
+   {
+    "img": "img/weapons/dark6.png"
+   },
+   {
+    "img": "img/weapons/dark7.png"
    }
-  ]
+  ],
+  "note": "※魔属性の武器はすべて毒効果がつきます"
  },
  {
   "id": "king",
@@ -943,6 +977,6 @@ window.ELIXIR_DATA = {
  "stoneFromLevel": 5,
  "rarities": [
   { "id": "ur", "name": "UR", "stone": false, "costs": [5000, 10000, 15000, 20000] },
-  { "id": "legend", "name": "レジェンド", "stone": true, "costs": [10000, 20000, 30000, 40000, 25000, 30000, 35000, 40000, 45000] }
+  { "id": "legend", "name": "レジェンド", "stone": true, "costs": [10000, 20000, 30000, 40000, 25000, 30000, 35000, 40000, 50000] }
  ]
 };

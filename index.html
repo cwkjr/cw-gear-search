@@ -126,6 +126,7 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
 .calc .total .unit { font-size: 14px; font-weight: 700; color: var(--muted); }
 .calc .stone { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--hit); color: var(--hit-fg); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .calc .warn { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--chip); font-size: 13px; line-height: 1.5; }
+.foot { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; }
 .steps li { display: flex; justify-content: space-between; gap: 4px; padding: 4px 7px; border-radius: 6px; background: var(--tag1); color: var(--tag1-fg); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 0; }
 .steps li.st { background: var(--hit); color: var(--hit-fg); }
@@ -390,6 +391,7 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
         wl.appendChild(li);
       });
       result.appendChild(wl);
+      if (w.note) result.appendChild(el('p', 'foot', w.note));
       return;
     }
     var list = [], hits = [];
