@@ -149,6 +149,7 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
   padding: 6px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer;
 }
 .tcell small { font-size: 11px; color: var(--muted); }
+.tcell .tmat { font-size: 11px; font-variant-numeric: tabular-nums; }
 .tcell b { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tcell[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .tcell[aria-pressed="true"] small { color: inherit; opacity: .85; }
@@ -218,7 +219,8 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
     i.type = 'number'; i.id = id; i.className = 'num-in'; i.min = '0'; i.max = String(max);
     i.step = '1'; i.setAttribute('inputmode', 'numeric'); i.value = String(val);
     i.addEventListener('input', function () {
-      var v = parseInt(i.value, 10); if (isNaN(v) || v < 0) v = 0; if (v > max) v = max;
+      var v = parseInt(i.value, 10); if (isNaN(v) || v < 0) v = 0;
+      if (v > max) { v = max; i.value = String(max); }
       onChange(v);
     });
     return i;
@@ -290,7 +292,7 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
       var fb = el('div'); fb.appendChild(el('h3', 'group-title', '残り時間'));
       var fl = el('div', 'fields');
       var hin = numInput('tm-h', tm.h, 440, function (v) { tm.h = v; clearRow(); updateTime(); });
-      var min = numInput('tm-m', tm.m, 30, function (v) { tm.m = v; clearRow(); updateTime(); });
+      var min = numInput('tm-m', tm.m, 999, function (v) { tm.m = v; clearRow(); updateTime(); });
       fl.appendChild(hin); fl.appendChild(el('span', null, '時間'));
       fl.appendChild(min); fl.appendChild(el('span', null, '分'));
       fb.appendChild(fl); panel.appendChild(fb);
@@ -435,6 +437,7 @@ button:focus-visible { outline: 3px solid var(--hit); outline-offset: 2px; }
         b.setAttribute('aria-pressed', tm.row === i ? 'true' : 'false');
         b.appendChild(el('small', null, 'Lv' + lv.from + '→' + lv.to));
         b.appendChild(el('b', null, lvTime(lv.minutes)));
+        b.appendChild(el('small', 'tmat', '素材 ' + fmt(lv.material)));
         b.addEventListener('click', function () {
           tm.row = i; tm.h = Math.floor(lv.minutes / 60); tm.m = lv.minutes % 60;
           render();
